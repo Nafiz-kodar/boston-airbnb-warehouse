@@ -38,7 +38,8 @@ def load_file(engine, file_name, table):
     path = RAW_DIR / file_name
 
     # dtype=str keeps everything as text. Only truly empty fields become NULL;
-    # strings such as "N/A" (used in host_response_time) are kept as they are.
+    # strings pandas would treat as missing by default, such as "None" (every
+    # value of host_verifications), are kept exactly as they appear in the file.
     df = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""])
 
     df["_source_file"] = file_name
