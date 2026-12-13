@@ -28,7 +28,6 @@ quality checks, and analysed with charts and a stakeholder report.
 - [Data quality](#data-quality)
 - [How to run it](#how-to-run-it)
 - [Project structure](#project-structure)
-- [What I'd improve](#what-id-improve)
 - [Data source and license](#data-source-and-license)
 
 ## Architecture
@@ -315,18 +314,6 @@ boston-airbnb-warehouse/
 ├── requirements.txt
 └── .env.example               connection string template
 ```
-
-## What I'd improve
-
-- **Incremental loads**: load only new or changed rows instead of rebuilding every table on each run.
-- **Scheduling** with Airflow, running the steps in order and alerting when a quality check fails.
-- **dbt for transformations**: move the cleaning from pandas into SQL models with built-in tests and lineage.
-- **Regular snapshots**: collect the data monthly to track prices and availability over time, not just
-  one point in time.
-- **Maps with PostGIS**: use the listing coordinates for spatial analysis and neighbourhood maps.
-- **NLP on review text**: the full review text (`reviews_detailed.csv`, 71 MB, not included) could explain
-  what drives high and low ratings.
-- **A date dimension** (`dim_date`) for easier analysis by weekday, month and season.
 
 ## Data source and license
 
