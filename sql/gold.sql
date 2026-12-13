@@ -124,4 +124,53 @@ CREATE INDEX ix_fact_reviews_host          ON gold.fact_reviews (host_id);
 CREATE INDEX ix_fact_reviews_neighbourhood ON gold.fact_reviews (neighbourhood_key);
 CREATE INDEX ix_fact_reviews_date          ON gold.fact_reviews (review_date);
 
+-- ===========================================================================
+-- Reporting views
+-- ===========================================================================
+
+-- ---------------------------------------------------------------------------
+-- vw_neighbourhood_summary: listings, average price, average rating and
+-- total reviews per neighbourhood.
+--
+-- Listings and reviews are aggregated separately, then joined. Joining
+-- dim_listing to fact_reviews first would repeat each listing once per
+-- review, so listings with many reviews would dominate the averages.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE VIEW gold.vw_neighbourhood_summary AS
+WITH listing_stats AS (
+    SELECT
+        neighbourhood_key,
+        count(*)                            AS listings,
+        round(avg(price), 2)                AS avg_price,
+        round(avg(review_scores_rating), 2) AS avg_rating
+    FROM gold.dim_listing
+    GROUP BY neighbourhood_key
+),
+review_stats AS (
+    SELECT
+        neighbourhood_key,
+        count(*) AS total_reviews
+    FROM gold.fact_reviews
+    GROUP BY neighbourhood_key
+)
+SELECT
+    n.neighbourhood_name,
+    coalesce(l.listings, 0)      AS listings,
+    l.avg_price,
+    l.avg_rating,
+    coalesce(r.total_reviews, 0) AS total_reviews
+FROM gold.dim_neighbourhood AS n
+LEFT JOIN listing_stats AS l ON l.neighbourhood_key = n.neighbourhood_key
+LEFT JOIN review_stats  AS r ON r.neighbourhood_key = n.neighbourhood_key;
+
+-- ---------------------------------------------------------------------------
+-- vw_monthly_reviews: number of reviews per calendar month.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE VIEW gold.vw_monthly_reviews AS
+SELECT
+    date_trunc('month', review_date)::date AS review_month,
+    count(*)                               AS reviews
+FROM gold.fact_reviews
+GROUP BY 1;
+
 COMMIT;
